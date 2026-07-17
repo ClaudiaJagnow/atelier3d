@@ -1,0 +1,1825 @@
+<div id="root"></div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Karla:wght@400;500;700&display=swap');
+
+  :root{
+    --ink:#1E1B16;
+    --parch:#E8DFC8;
+    --parch-2:#DCCFB0;
+    --stone:#6E7076;
+    --rust:#C0492B;
+    --brass:#B98A2E;
+    --moss:#4A5D43;
+    --line:rgba(30,27,22,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  #root{
+    font-family:'Karla',system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--parch);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(185,138,46,.10), transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(110,112,118,.12), transparent 46%);
+    height:100vh; display:flex; flex-direction:column; overflow:hidden;
+    position:relative;
+  }
+
+  /* ---------- Start screen ---------- */
+  .start{
+    position:absolute; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--parch);
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(185,138,46,.16), transparent 46%),
+      radial-gradient(circle at 82% 88%, rgba(74,93,67,.14), transparent 48%);
+    animation:fade .3s ease;
+  }
+  .start.hide{display:none}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .start-inner{text-align:center; padding:24px; max-width:760px; width:100%}
+  .start-brand{
+    font-family:'Cinzel',serif; font-size:15px; letter-spacing:.42em;
+    color:var(--stone); margin-bottom:26px; text-transform:uppercase;
+  }
+  .start-title{
+    font-family:'Cinzel',serif; font-size:32px; color:var(--ink);
+    margin-bottom:8px; letter-spacing:.02em;
+  }
+  .start-sub{font-size:13px; color:var(--stone); margin-bottom:32px}
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  .card{
+    cursor:pointer; text-align:left; padding:0; overflow:hidden;
+    border:1px solid var(--line); border-radius:5px;
+    background:rgba(255,255,255,.42);
+    transition:transform .14s, box-shadow .14s, border-color .14s;
+  }
+  .card:hover{
+    transform:translateY(-3px); border-color:var(--brass);
+    box-shadow:0 10px 26px rgba(30,27,22,.14);
+  }
+  .card:active{transform:translateY(-1px)}
+  .card-art{
+    height:150px; background:#CFC6AE;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    padding:10px 12px;
+  }
+  .card-art svg{display:block; max-height:100%}
+  .card-body{padding:14px 16px 16px}
+  .card-name{
+    font-family:'Cinzel',serif; font-size:19px; color:var(--ink); margin-bottom:4px;
+  }
+  .card-desc{font-size:12.5px; color:var(--stone); line-height:1.5; margin-bottom:8px}
+  .card-tags{
+    display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--rust);
+    border:1px solid rgba(192,73,43,.35); border-radius:3px; padding:2px 7px;
+  }
+  @media (max-width:640px){
+    .cards{grid-template-columns:1fr}
+    .card-art{height:120px}
+    .start-title{font-size:25px}
+  }
+
+  header{
+    display:flex; align-items:baseline; gap:14px;
+    padding:12px 20px; border-bottom:1px solid var(--line);
+    background:rgba(232,223,200,.75); backdrop-filter:blur(6px);
+    flex-shrink:0;
+  }
+  header h1{
+    font-family:'Cinzel',serif; font-size:19px; letter-spacing:.06em;
+  }
+  header .sub{
+    font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--stone); font-weight:700;
+  }
+  header .spacer{flex:1}
+
+  .shell{display:flex; flex:1; min-height:0}
+
+  /* ---------- Left: parts catalog ---------- */
+  .catalog{
+    width:186px; flex-shrink:0; overflow-y:auto;
+    border-right:1px solid var(--line);
+    background:linear-gradient(180deg, var(--parch-2), var(--parch));
+    padding:14px 12px 40px;
+  }
+  .cat-group{margin-bottom:18px}
+  .cat-title{
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--stone);
+    padding-bottom:6px; margin-bottom:8px;
+    border-bottom:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .cat-title span{font-family:'Karla'; font-weight:700; opacity:.55}
+  .part{
+    width:100%; text-align:left; cursor:pointer;
+    border:1px solid var(--line); border-radius:3px;
+    background:rgba(255,255,255,.34);
+    padding:7px 9px; margin-bottom:5px;
+    font-size:12.5px; font-weight:500; color:var(--ink);
+    display:flex; align-items:center; gap:8px;
+    transition:background .12s, transform .08s, border-color .12s;
+  }
+  .part:hover{background:#fff; border-color:var(--brass); transform:translateX(2px)}
+  .part:active{transform:translateX(0) scale(.98)}
+  .part svg{flex-shrink:0; opacity:.7}
+
+  /* ---------- Center: viewport ---------- */
+  .viewport{flex:1; position:relative; min-width:0; background:#CFC6AE}
+  canvas{display:block; width:100%; height:100%}
+  .hint{
+    position:absolute; left:14px; bottom:12px;
+    font-size:11px; color:var(--ink); opacity:.5; letter-spacing:.03em;
+    pointer-events:none; line-height:1.6;
+  }
+  .empty{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:6px; pointer-events:none;
+    font-family:'Cinzel',serif; color:var(--ink); opacity:.32;
+  }
+  .empty p{font-family:'Karla'; font-size:12px; letter-spacing:.04em}
+
+  /* ---------- Right: inspector ---------- */
+  .inspector{
+    width:248px; flex-shrink:0; overflow-y:auto;
+    border-left:1px solid var(--line);
+    background:linear-gradient(180deg, var(--parch-2), var(--parch));
+    padding:14px 13px 40px;
+  }
+  .insp-empty{
+    font-size:12px; color:var(--stone); line-height:1.65;
+    padding:10px; border:1px dashed var(--line); border-radius:3px;
+  }
+  .field{margin-bottom:11px}
+  .field label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:10.5px; font-weight:700; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--stone); margin-bottom:4px;
+  }
+  .field label b{font-family:'Karla'; font-weight:500; color:var(--ink); letter-spacing:0; font-size:11.5px}
+  input[type=range]{
+    width:100%; height:3px; -webkit-appearance:none; appearance:none;
+    background:var(--line); border-radius:2px; outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:13px; height:13px; border-radius:50%;
+    background:var(--rust); border:2px solid var(--parch); cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:13px; height:13px; border-radius:50%; border:2px solid var(--parch);
+    background:var(--rust); cursor:pointer;
+  }
+  .swatches{display:grid; grid-template-columns:repeat(8,1fr); gap:4px}
+  .sw{
+    width:100%; aspect-ratio:1; border-radius:2px; cursor:pointer;
+    border:2px solid transparent; transition:transform .1s;
+  }
+  .sw:hover{transform:scale(1.12)}
+  .sw.on{border-color:var(--ink)}
+  .row{display:flex; gap:6px}
+  .row .field{flex:1}
+
+  .btn{
+    width:100%; cursor:pointer; border-radius:3px; font-family:'Karla';
+    font-size:12px; font-weight:700; letter-spacing:.06em;
+    padding:9px; transition:filter .12s, transform .08s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-ghost{background:transparent; border:1px solid var(--line); color:var(--ink)}
+  .btn-ghost:hover{background:rgba(255,255,255,.5)}
+  .btn-danger{background:transparent; border:1px solid rgba(192,73,43,.5); color:var(--rust)}
+  .btn-danger:hover{background:rgba(192,73,43,.09)}
+  .btn-solid{
+    background:var(--ink); border:1px solid var(--ink); color:var(--parch);
+    text-transform:uppercase;
+  }
+  .btn-solid:hover{filter:brightness(1.9)}
+
+  .divider{height:1px; background:var(--line); margin:14px 0}
+
+  /* ---------- Header export cluster ---------- */
+  .hdr-btn{
+    font-family:'Karla'; font-size:11px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; padding:7px 13px; border-radius:3px; cursor:pointer;
+    border:1px solid var(--line); background:transparent; color:var(--ink);
+    transition:background .12s;
+  }
+  .hdr-btn:hover{background:rgba(255,255,255,.55)}
+  .hdr-btn.primary{
+    background:var(--rust); border-color:var(--rust); color:#F6EEDC;
+  }
+  .hdr-btn.primary:hover{filter:brightness(1.12); background:var(--rust)}
+
+  .count{
+    font-size:11px; color:var(--stone); letter-spacing:.08em;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ---------- Scene tree ---------- */
+  .tree{margin-bottom:4px}
+  .node{
+    display:flex; align-items:center; gap:6px; cursor:pointer;
+    padding:5px 7px; border-radius:3px; font-size:12px;
+    border:1px solid transparent;
+  }
+  .node:hover{background:rgba(255,255,255,.5)}
+  .node.on{background:rgba(192,73,43,.12); border-color:rgba(192,73,43,.4)}
+  .node .dot{width:8px; height:8px; border-radius:2px; flex-shrink:0}
+  .node .nm{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .node .x{opacity:0; color:var(--rust); font-weight:700; padding:0 2px}
+  .node:hover .x{opacity:.6}
+  .node .x:hover{opacity:1}
+
+  ::-webkit-scrollbar{width:8px; height:8px}
+  ::-webkit-scrollbar-thumb{background:rgba(30,27,22,.2); border-radius:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  @media (max-width:860px){
+    .catalog{width:150px} .inspector{width:190px}
+  }
+</style>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+
+/* ============ PALETA DE MATERIAIS ============ */
+const PALETTE = [
+  {n:'Pedra',   c:0x8C8F96},
+  {n:'Pedra escura', c:0x5E6167},
+  {n:'Telha',   c:0xC0492B},
+  {n:'Madeira', c:0x7A5230},
+  {n:'Palha',   c:0xB98A2E},
+  {n:'Musgo',   c:0x4A5D43},
+  {n:'Areia',   c:0xD6C9A8},
+  {n:'Ferro',   c:0x3A3D42},
+  {n:'Tecido',  c:0x9B4A5E},
+  {n:'Osso',    c:0xE0D8C0},
+  {n:'Amarelo LEGO', c:0xF2C94C},
+  {n:'Azul real',    c:0x2E5C9E},
+  {n:'Verde folha',  c:0x2E8B45},
+  {n:'Vermelho',     c:0xD32F2F},
+  {n:'Branco',       c:0xF5F2E8},
+  {n:'Preto',        c:0x1E1E20},
+  {n:'Pasto',        c:0x4A7A3D},
+  {n:'Água',         c:0x3D7A9E},
+  {n:'Terra',        c:0x8C6239},
+  {n:'Rosa suíno',   c:0xE8A0A8},
+  {n:'Laranja',      c:0xE8752D},
+  {n:'Marrom claro', c:0xB08050},
+];
+
+/* rótulos das cores secundárias por peça */
+const EXTRA_COLOR_KEYS=['corTelhado','corPele','corPernas','corCrista','corManchas','corRodas','corMargem','corTopo','corPorta','corPas'];
+const EXTRA_COLOR_LABELS={
+  _names:{
+    corTelhado:'Cor do telhado',
+    corPele:'Pele / mãos',
+    corPernas:'Pernas e quadril',
+    corCrista:'Cor da crista',
+    corManchas:'Manchas',
+    corRodas:'Aros das rodas',
+    corMargem:'Margem / barranco',
+    corTopo:'Cúpula',
+    corPorta:'Portão',
+    corPas:'Pás e leme',
+  },
+  figure:{color:'Camisa / torso'},
+  helmet:{color:'Casco'},
+  cow:{color:'Pelagem'},
+  chicken:{color:'Penas'},
+  pig:{color:'Pele'},
+  tractor:{color:'Lataria'},
+  car:{color:'Lataria'},
+  terrain:{color:'Grama'},
+  lake:{color:'Água'},
+  house:{color:'Paredes'},
+  barn:{color:'Paredes'},
+  silo:{color:'Corpo'},
+  fence:{color:'Madeira'},
+  windmill:{color:'Torre'},
+};
+
+/* ============ CATÁLOGO DE PEÇAS ============ */
+/* Cada peça = função que devolve THREE.Group + params editáveis */
+
+const ICON = {
+  tower:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 14V6l4-3 4 3v8"/><path d="M4 6h8"/></svg>',
+  bridge:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 11h14"/><path d="M3 11V7M8 11V5M13 11V7"/></svg>',
+  wall:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5" width="12" height="7"/><path d="M2 8.5h12M6 5v3.5M10 8.5V12"/></svg>',
+  fig:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="4" r="2"/><path d="M8 6v5M5 8h6M6 15l2-4 2 4"/></svg>',
+};
+
+function mat(color){
+  return new THREE.MeshStandardMaterial({color, roughness:.82, metalness:.05, flatShading:true});
+}
+
+/* --- TORRE --- */
+function makeTower(p){
+  const g = new THREE.Group();
+  const m = mat(p.color);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(p.raio, p.raio*1.06, p.altura, p.lados), m);
+  body.position.y = p.altura/2;
+  body.name = 'corpo'; g.add(body);
+
+  // ameias
+  if(p.ameias > 0){
+    for(let i=0;i<p.ameias;i++){
+      const a = (i/p.ameias)*Math.PI*2;
+      const cr = new THREE.Mesh(new THREE.BoxGeometry(p.raio*.34, p.raio*.5, p.raio*.34), m);
+      cr.position.set(Math.cos(a)*p.raio*.86, p.altura+p.raio*.25, Math.sin(a)*p.raio*.86);
+      cr.rotation.y = -a; cr.name='ameia'; g.add(cr);
+    }
+  }
+  // telhado cônico
+  if(p.telhado > 0.05){
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(p.raio*1.22, p.telhado, p.lados),
+      mat(p.corTelhado)
+    );
+    roof.position.y = p.altura + p.raio*.5 + p.telhado/2;
+    roof.name='telhado'; g.add(roof);
+  }
+  // porta
+  const door = new THREE.Mesh(new THREE.BoxGeometry(p.raio*.5, p.raio*.9, p.raio*.22), mat(0x4A3520));
+  door.position.set(0, p.raio*.45, p.raio*.96);
+  door.name='porta'; g.add(door);
+  return g;
+}
+const TOWER_PARAMS = [
+  {k:'altura', l:'Altura', min:1, max:12, step:.2, v:5},
+  {k:'raio',   l:'Raio',   min:.4, max:3, step:.1, v:1.1},
+  {k:'lados',  l:'Lados',  min:5, max:24, step:1, v:10},
+  {k:'ameias', l:'Ameias', min:0, max:16, step:1, v:8},
+  {k:'telhado',l:'Telhado',min:0, max:5, step:.2, v:2},
+];
+
+/* --- PONTE --- */
+function makeBridge(p){
+  const g = new THREE.Group();
+  const m = mat(p.color);
+  // tabuleiro em arco
+  const segs = 24;
+  const shape = [];
+  for(let i=0;i<=segs;i++){
+    const t = i/segs, x = (t-.5)*p.vao;
+    const y = Math.sin(t*Math.PI)*p.arco;
+    shape.push(new THREE.Vector3(x, y, 0));
+  }
+  for(let i=0;i<segs;i++){
+    const a=shape[i], b=shape[i+1];
+    const len = a.distanceTo(b);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(len*1.04, p.espessura, p.largura), m);
+    deck.position.copy(a).lerp(b,.5);
+    deck.position.y += p.espessura/2;
+    deck.rotation.z = Math.atan2(b.y-a.y, b.x-a.x);
+    deck.name='tabuleiro'; g.add(deck);
+  }
+  // pilares
+  if(p.pilares>0){
+    for(let i=0;i<p.pilares;i++){
+      const t=(i+1)/(p.pilares+1), x=(t-.5)*p.vao;
+      const h=Math.sin(t*Math.PI)*p.arco;
+      const pil=new THREE.Mesh(new THREE.BoxGeometry(p.largura*.32, h, p.largura*.7), m);
+      pil.position.set(x, h/2, 0); pil.name='pilar'; g.add(pil);
+    }
+  }
+  // guarda-corpo
+  if(p.guarda){
+    [-1,1].forEach(s=>{
+      for(let i=0;i<=segs;i+=2){
+        const pt=shape[i];
+        const post=new THREE.Mesh(new THREE.BoxGeometry(p.espessura*.7, p.largura*.28, p.espessura*.7), mat(0x7A5230));
+        post.position.set(pt.x, pt.y+p.largura*.16, s*p.largura*.44);
+        post.name='balaustre'; g.add(post);
+      }
+    });
+  }
+  return g;
+}
+const BRIDGE_PARAMS = [
+  {k:'vao',      l:'Vão',      min:3, max:24, step:.5, v:10},
+  {k:'arco',     l:'Arco',     min:0, max:5,  step:.2, v:1.6},
+  {k:'largura',  l:'Largura',  min:.6, max:5, step:.2, v:2},
+  {k:'espessura',l:'Espessura',min:.1, max:1, step:.05, v:.3},
+  {k:'pilares',  l:'Pilares',  min:0, max:6,  step:1, v:2},
+];
+
+/* --- MURALHA --- */
+function makeWall(p){
+  const g=new THREE.Group(); const m=mat(p.color);
+  const w=new THREE.Mesh(new THREE.BoxGeometry(p.comprimento, p.altura, p.espessura), m);
+  w.position.y=p.altura/2; w.name='muro'; g.add(w);
+  const n=Math.max(2,Math.floor(p.comprimento/ (p.espessura*2.2)));
+  for(let i=0;i<n;i++){
+    const x=-p.comprimento/2 + (i+.5)*(p.comprimento/n);
+    const cr=new THREE.Mesh(new THREE.BoxGeometry(p.comprimento/n*.55, p.altura*.16, p.espessura*1.1), m);
+    cr.position.set(x, p.altura+p.altura*.08, 0); cr.name='ameia'; g.add(cr);
+  }
+  return g;
+}
+const WALL_PARAMS=[
+  {k:'comprimento',l:'Comprimento',min:1,max:20,step:.5,v:8},
+  {k:'altura',     l:'Altura',     min:.5,max:8, step:.2,v:3},
+  {k:'espessura',  l:'Espessura',  min:.2,max:2, step:.1,v:.6},
+];
+
+/* --- ARCO / PORTAL --- */
+function makeArch(p){
+  const g=new THREE.Group(); const m=mat(p.color);
+  [-1,1].forEach(s=>{
+    const col=new THREE.Mesh(new THREE.BoxGeometry(p.espessura,p.altura,p.espessura),m);
+    col.position.set(s*(p.largura/2), p.altura/2, 0); col.name='coluna'; g.add(col);
+  });
+  const segs=12;
+  for(let i=0;i<segs;i++){
+    const a=(i/segs)*Math.PI, a2=((i+1)/segs)*Math.PI;
+    const r=p.largura/2;
+    const x1=Math.cos(a)*r, y1=Math.sin(a)*r*p.curva;
+    const x2=Math.cos(a2)*r, y2=Math.sin(a2)*r*p.curva;
+    const len=Math.hypot(x2-x1,y2-y1);
+    const b=new THREE.Mesh(new THREE.BoxGeometry(len*1.1,p.espessura,p.espessura),m);
+    b.position.set((x1+x2)/2, p.altura+(y1+y2)/2, 0);
+    b.rotation.z=Math.atan2(y2-y1,x2-x1); b.name='aduela'; g.add(b);
+  }
+  return g;
+}
+const ARCH_PARAMS=[
+  {k:'largura',  l:'Largura',  min:1,max:10,step:.2,v:3},
+  {k:'altura',   l:'Altura',   min:1,max:10,step:.2,v:3},
+  {k:'espessura',l:'Espessura',min:.1,max:1.5,step:.05,v:.4},
+  {k:'curva',    l:'Curva',    min:.3,max:2, step:.1,v:1},
+];
+
+/* --- ESCADA --- */
+function makeStairs(p){
+  const g=new THREE.Group(); const m=mat(p.color);
+  const n=Math.floor(p.degraus);
+  const h=p.altura/n, d=p.profundidade/n;
+  for(let i=0;i<n;i++){
+    const st=new THREE.Mesh(new THREE.BoxGeometry(p.largura,h,d),m);
+    st.position.set(0, h/2 + i*h, -i*d);
+    st.name='degrau'; g.add(st);
+  }
+  return g;
+}
+const STAIRS_PARAMS=[
+  {k:'degraus',    l:'Degraus',    min:2,max:30,step:1,v:10},
+  {k:'largura',    l:'Largura',    min:.5,max:6,step:.2,v:2},
+  {k:'altura',     l:'Altura',     min:.5,max:10,step:.2,v:3},
+  {k:'profundidade',l:'Profundidade',min:.5,max:12,step:.2,v:4},
+];
+
+/* --- BONECO LEGO (minifig) --- */
+/* Proporções derivadas da minifig real (~40mm de altura).
+   Unidade base u = altura/10 para manter o cânone ao escalar. */
+function makeFigure(p){
+  const g=new THREE.Group();
+  /* o topo do stud fica em 9.6u; para a altura total bater com p.altura, u = altura/9.6 */
+  const u=p.altura/9.6;
+  const skin=mat(p.corPele);
+  const body=mat(p.color);
+  const legsM=mat(p.corPernas);
+
+  /* --- CABEÇA: cilindro + stud no topo --- */
+  const head=new THREE.Mesh(new THREE.CylinderGeometry(u*1.05,u*1.05,u*1.6,16), skin);
+  head.position.y=u*8.5; head.name='cabeca'; g.add(head);
+  const stud=new THREE.Mesh(new THREE.CylinderGeometry(u*.42,u*.42,u*.3,12), skin);
+  stud.position.y=u*9.45; stud.name='stud_cabeca'; g.add(stud);
+
+  /* --- ROSTO: olhos + boca (peças rasas, viram grupos no Blender) --- */
+  if(p.rosto){
+    const dark=mat(0x1A1A1A);
+    [-1,1].forEach(s=>{
+      const eye=new THREE.Mesh(new THREE.CylinderGeometry(u*.16,u*.16,u*.08,10), dark);
+      eye.rotation.x=Math.PI/2;
+      eye.position.set(s*u*.38, u*8.75, u*1.03);
+      eye.name='olho'; g.add(eye);
+    });
+    const mouth=new THREE.Mesh(new THREE.TorusGeometry(u*.34,u*.07,6,12,Math.PI), dark);
+    mouth.rotation.set(Math.PI/2,0,Math.PI);
+    mouth.position.set(0,u*8.25,u*1.0);
+    mouth.name='boca'; g.add(mouth);
+  }
+
+  /* --- PESCOÇO --- */
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(u*.42,u*.42,u*.35,10), body);
+  neck.position.y=u*7.6; neck.name='pescoco'; g.add(neck);
+
+  /* --- TORSO: trapézio (ombros largos, cintura estreita) --- */
+  const torsoGeo=new THREE.CylinderGeometry(u*1.5, u*1.15, u*2.9, 4, 1);
+  torsoGeo.rotateY(Math.PI/4);
+  torsoGeo.scale(1, 1, 0.62);
+  const torso=new THREE.Mesh(torsoGeo, body);
+  torso.position.y=u*5.95; torso.name='torso'; g.add(torso);
+
+  /* --- BRAÇOS: ombro + antebraço angulado (a curva da minifig) --- */
+  [-1,1].forEach(s=>{
+    const arm=new THREE.Group(); arm.name='braco';
+    const shoulder=new THREE.Mesh(new THREE.CylinderGeometry(u*.44,u*.44,u*.5,10), body);
+    shoulder.rotation.z=Math.PI/2;
+    shoulder.position.set(0,0,0); arm.add(shoulder);
+    const upper=new THREE.Mesh(new THREE.BoxGeometry(u*.62,u*1.5,u*.62), body);
+    upper.position.set(s*u*.12,-u*.75,0); arm.add(upper);
+    const fore=new THREE.Mesh(new THREE.BoxGeometry(u*.58,u*1.2,u*.58), body);
+    fore.position.set(s*u*.42,-u*1.9, u*.18);
+    fore.rotation.z=s*.42; arm.add(fore);
+    /* mão em C */
+    const hand=new THREE.Mesh(new THREE.TorusGeometry(u*.32,u*.13,7,14,Math.PI*1.55), skin);
+    hand.position.set(s*u*.62,-u*2.6,u*.3);
+    hand.rotation.set(Math.PI/2, 0, s*.42);
+    hand.name='mao'; arm.add(hand);
+
+    arm.position.set(s*u*1.42, u*6.9, 0);
+    arm.rotation.z=s*-p.bracos;
+    g.add(arm);
+  });
+
+  /* --- QUADRIL: peça única (assinatura da minifig) --- */
+  const hip=new THREE.Mesh(new THREE.BoxGeometry(u*2.1,u*1.05,u*1.0), legsM);
+  hip.position.y=u*3.95; hip.name='quadril'; g.add(hip);
+
+  /* --- PERNAS: bloco + pé saliente à frente --- */
+  [-1,1].forEach(s=>{
+    const leg=new THREE.Group(); leg.name='perna';
+    const thigh=new THREE.Mesh(new THREE.BoxGeometry(u*.95,u*3.4,u*1.0), legsM);
+    thigh.position.y=-u*1.7; leg.add(thigh);
+    const foot=new THREE.Mesh(new THREE.BoxGeometry(u*.95,u*.55,u*1.55), legsM);
+    foot.position.set(0,-u*3.65,u*.28); foot.name='pe'; leg.add(foot);
+
+    leg.position.set(s*u*.52, u*3.925, 0);
+    leg.rotation.x=s*p.pernas;
+    g.add(leg);
+  });
+
+  return g;
+}
+const FIG_PARAMS=[
+  {k:'altura', l:'Altura', min:.8,max:4,step:.05,v:1.75},
+  {k:'bracos', l:'Abrir braços', min:0,max:1.4,step:.05,v:.15},
+  {k:'pernas', l:'Passada', min:0,max:.7, step:.02,v:0},
+];
+
+/* --- ÁRVORE --- */
+function makeTree(p){
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(p.tronco*.7,p.tronco,p.altura*.45,6),mat(0x5C4128));
+  trunk.position.y=p.altura*.225; trunk.name='tronco'; g.add(trunk);
+  for(let i=0;i<p.camadas;i++){
+    const t=i/Math.max(1,p.camadas-1);
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(p.copa*(1-t*.55), p.altura*.4, 7),mat(p.color));
+    cone.position.y=p.altura*.42 + i*(p.altura*.24);
+    cone.name='copa'; g.add(cone);
+  }
+  return g;
+}
+const TREE_PARAMS=[
+  {k:'altura', l:'Altura', min:1,max:12,step:.2,v:4},
+  {k:'copa',   l:'Copa',   min:.4,max:4, step:.1,v:1.4},
+  {k:'tronco', l:'Tronco', min:.1,max:1, step:.05,v:.25},
+  {k:'camadas',l:'Camadas',min:1,max:5,  step:1,  v:3},
+];
+
+/* ============ CASTELO (peças maiores, montáveis) ============ */
+
+/* --- CORPO DO CASTELO / TORRE DE MENAGEM --- */
+function makeKeep(p){
+  const g=new THREE.Group(); const m=mat(p.color);
+  const w=p.largura, d=p.profundidade, h=p.altura;
+
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m);
+  body.position.y=h/2; body.name='corpo'; g.add(body);
+
+  /* ameias em todo o perímetro */
+  const cw=p.largura*.13;
+  const place=(len,axis)=>{
+    const n=Math.max(2,Math.floor(len/(cw*2)));
+    return {n, step:len/n};
+  };
+  const ax=place(w), az=place(d);
+  for(let i=0;i<ax.n;i++){
+    const x=-w/2+(i+.5)*ax.step;
+    [-1,1].forEach(s=>{
+      const cr=new THREE.Mesh(new THREE.BoxGeometry(ax.step*.55,h*.1,cw), m);
+      cr.position.set(x, h+h*.05, s*(d/2-cw/2)); cr.name='ameia'; g.add(cr);
+    });
+  }
+  for(let i=0;i<az.n;i++){
+    const z=-d/2+(i+.5)*az.step;
+    [-1,1].forEach(s=>{
+      const cr=new THREE.Mesh(new THREE.BoxGeometry(cw,h*.1,az.step*.55), m);
+      cr.position.set(s*(w/2-cw/2), h+h*.05, z); cr.name='ameia'; g.add(cr);
+    });
+  }
+
+  /* janelas (seteiras) */
+  const dark=mat(0x2A2620);
+  for(let f=0;f<p.andares;f++){
+    const y=h*.28 + f*(h*.62/Math.max(1,p.andares));
+    for(let i=0;i<3;i++){
+      const x=(i-1)*(w*.28);
+      const win=new THREE.Mesh(new THREE.BoxGeometry(w*.06,h*.11,d*.04+.02), dark);
+      win.position.set(x,y,d/2); win.name='seteira'; g.add(win);
+      const win2=win.clone(); win2.position.z=-d/2; g.add(win2);
+    }
+  }
+
+  /* telhado opcional */
+  if(p.telhado>.05){
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78, p.telhado, 4), mat(p.corTelhado));
+    roof.rotation.y=Math.PI/4;
+    roof.position.y=h+h*.1+p.telhado/2;
+    roof.name='telhado'; g.add(roof);
+  }
+  return g;
+}
+const KEEP_PARAMS=[
+  {k:'largura',    l:'Largura',    min:2,max:16,step:.5,v:6},
+  {k:'profundidade',l:'Profundidade',min:2,max:16,step:.5,v:5},
+  {k:'altura',     l:'Altura',     min:2,max:16,step:.5,v:6},
+  {k:'andares',    l:'Fileiras de janela',min:1,max:4,step:1,v:2},
+  {k:'telhado',    l:'Telhado',    min:0,max:6, step:.2,v:0},
+];
+
+/* --- TORRE DE CANTO --- */
+function makeCornerTower(p){
+  const g=new THREE.Group(); const m=mat(p.color);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(p.raio*1.15,p.raio*1.3,p.altura*.12,p.lados), m);
+  base.position.y=p.altura*.06; base.name='base'; g.add(base);
+
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(p.raio,p.raio*1.05,p.altura*.88,p.lados), m);
+  body.position.y=p.altura*.12+p.altura*.44; body.name='corpo'; g.add(body);
+
+  /* varanda saliente (machicolation) */
+  if(p.varanda){
+    const bal=new THREE.Mesh(new THREE.CylinderGeometry(p.raio*1.3,p.raio*1.12,p.altura*.09,p.lados), m);
+    bal.position.y=p.altura*.94; bal.name='varanda'; g.add(bal);
+  }
+  const topR=p.varanda?p.raio*1.3:p.raio;
+  const topY=p.varanda?p.altura*.99:p.altura;
+
+  for(let i=0;i<p.ameias;i++){
+    const a=(i/p.ameias)*Math.PI*2;
+    const cr=new THREE.Mesh(new THREE.BoxGeometry(topR*.3,p.altura*.09,topR*.3), m);
+    cr.position.set(Math.cos(a)*topR*.85, topY+p.altura*.045, Math.sin(a)*topR*.85);
+    cr.rotation.y=-a; cr.name='ameia'; g.add(cr);
+  }
+  if(p.telhado>.05){
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(topR*1.1,p.telhado,p.lados), mat(p.corTelhado));
+    roof.position.y=topY+p.altura*.09+p.telhado/2;
+    roof.name='telhado'; g.add(roof);
+  }
+  return g;
+}
+const CTOWER_PARAMS=[
+  {k:'altura', l:'Altura', min:2,max:16,step:.5,v:8},
+  {k:'raio',   l:'Raio',   min:.5,max:4, step:.1,v:1.3},
+  {k:'lados',  l:'Lados',  min:5,max:24, step:1, v:12},
+  {k:'ameias', l:'Ameias', min:0,max:20, step:1, v:10},
+  {k:'telhado',l:'Telhado',min:0,max:6,  step:.2,v:2.5},
+];
+
+/* --- PORTÃO FORTIFICADO --- */
+function makeGatehouse(p){
+  const g=new THREE.Group(); const m=mat(p.color);
+  const w=p.largura, h=p.altura, d=p.profundidade;
+  const gapW=p.vaoPorta, gapH=h*.55;
+
+  /* dois maciços laterais */
+  [-1,1].forEach(s=>{
+    const side=new THREE.Mesh(new THREE.BoxGeometry((w-gapW)/2, h, d), m);
+    side.position.set(s*(gapW/2+(w-gapW)/4), h/2, 0);
+    side.name='torre_portao'; g.add(side);
+  });
+  /* lintel sobre o vão */
+  const lintel=new THREE.Mesh(new THREE.BoxGeometry(gapW, h-gapH, d), m);
+  lintel.position.set(0, gapH+(h-gapH)/2, 0); lintel.name='lintel'; g.add(lintel);
+
+  /* arco do vão */
+  const segs=10;
+  for(let i=0;i<segs;i++){
+    const a=(i/segs)*Math.PI, a2=((i+1)/segs)*Math.PI;
+    const r=gapW/2;
+    const x1=Math.cos(a)*r, y1=Math.sin(a)*r*.5;
+    const x2=Math.cos(a2)*r, y2=Math.sin(a2)*r*.5;
+    const len=Math.hypot(x2-x1,y2-y1);
+    const b=new THREE.Mesh(new THREE.BoxGeometry(len*1.15, gapW*.1, d*1.02), m);
+    b.position.set((x1+x2)/2, gapH-gapW*.25+(y1+y2)/2, 0);
+    b.rotation.z=Math.atan2(y2-y1,x2-x1); b.name='aduela'; g.add(b);
+  }
+
+  /* grade levadiça */
+  if(p.grade){
+    const iron=mat(0x3A3D42);
+    const bars=Math.max(3,Math.floor(gapW/ (gapW*.14)));
+    for(let i=0;i<bars;i++){
+      const x=-gapW/2+(i+.5)*(gapW/bars);
+      const bar=new THREE.Mesh(new THREE.BoxGeometry(gapW*.05, gapH*.9, gapW*.05), iron);
+      bar.position.set(x, gapH*.45, d*.3); bar.name='grade'; g.add(bar);
+    }
+    for(let j=0;j<3;j++){
+      const cross=new THREE.Mesh(new THREE.BoxGeometry(gapW*.96, gapW*.05, gapW*.05), iron);
+      cross.position.set(0, gapH*.2+j*(gapH*.3), d*.3); cross.name='grade'; g.add(cross);
+    }
+  }
+
+  /* ameias no topo */
+  const n=Math.max(3,Math.floor(w/(w*.12)));
+  for(let i=0;i<n;i++){
+    const x=-w/2+(i+.5)*(w/n);
+    const cr=new THREE.Mesh(new THREE.BoxGeometry(w/n*.55, h*.1, d*.9), m);
+    cr.position.set(x, h+h*.05, 0); cr.name='ameia'; g.add(cr);
+  }
+  return g;
+}
+const GATE_PARAMS=[
+  {k:'largura',     l:'Largura',      min:3,max:16,step:.5,v:7},
+  {k:'altura',      l:'Altura',       min:2,max:14,step:.5,v:6},
+  {k:'profundidade',l:'Profundidade', min:1,max:8, step:.2,v:2.4},
+  {k:'vaoPorta',    l:'Vão da porta', min:1,max:6, step:.2,v:2.4},
+];
+
+/* --- CAPACETE (acessório do boneco) --- */
+function makeHelmet(p){
+  const g=new THREE.Group(); const m=mat(p.color);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(p.raio,14,10,0,Math.PI*2,0,Math.PI*.62), m);
+  dome.position.y=p.raio*.3; dome.name='casco'; g.add(dome);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(p.raio*.97,p.raio*.09,7,16), m);
+  rim.rotation.x=Math.PI/2; rim.position.y=p.raio*.3; rim.name='aro'; g.add(rim);
+  if(p.crista>.05){
+    const cr=new THREE.Mesh(new THREE.BoxGeometry(p.raio*.14,p.crista,p.raio*1.7), mat(p.corCrista));
+    cr.position.y=p.raio*.3+p.raio*.55+p.crista*.3; cr.name='crista'; g.add(cr);
+  }
+  return g;
+}
+const HELMET_PARAMS=[
+  {k:'raio',  l:'Raio',  min:.05,max:.6,step:.01,v:.2},
+  {k:'crista',l:'Crista',min:0,  max:.5,step:.02,v:.12},
+];
+
+/* ============ FAZENDA ============ */
+
+/* --- TERRENO COM RELEVO (colinas ajustáveis) --- */
+function makeTerrain(p){
+  const g=new THREE.Group();
+  const segs=Math.max(4,Math.floor(p.detalhe));
+  const geo=new THREE.PlaneGeometry(p.tamanho,p.tamanho,segs,segs);
+  geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position;
+  /* ruído senoidal determinístico — mesma semente gera o mesmo relevo */
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), z=pos.getZ(i);
+    const f=p.escalaRelevo;
+    let h=Math.sin(x*f + p.semente)*Math.cos(z*f*1.3 + p.semente*1.7);
+    h+=Math.sin(x*f*2.1 + p.semente*2)*Math.cos(z*f*1.9 + p.semente)*.45;
+    pos.setY(i, h*p.relevo);
+  }
+  geo.computeVertexNormals();
+  const ground=new THREE.Mesh(geo, mat(p.color));
+  ground.name='terreno'; g.add(ground);
+  return g;
+}
+const TERRAIN_PARAMS=[
+  {k:'tamanho',     l:'Tamanho',      min:10,max:80,step:2,  v:36},
+  {k:'relevo',      l:'Altura colinas',min:0, max:4, step:.1, v:1},
+  {k:'escalaRelevo',l:'Frequência',   min:.05,max:.5,step:.01,v:.15},
+  {k:'detalhe',     l:'Detalhe malha',min:8, max:64,step:2,  v:32},
+  {k:'semente',     l:'Variação',     min:0, max:20,step:1,  v:3},
+];
+
+/* --- LAGO --- */
+function makeLake(p){
+  const g=new THREE.Group();
+  /* margem rebaixada */
+  const bank=new THREE.Mesh(
+    new THREE.CylinderGeometry(p.raio*1.16, p.raio*1.02, p.profundidade*1.5, p.lados),
+    mat(p.corMargem)
+  );
+  bank.position.y=-p.profundidade*.75; bank.name='margem'; g.add(bank);
+  /* lâmina d'água */
+  const waterGeo=new THREE.CylinderGeometry(p.raio, p.raio, p.profundidade*.2, p.lados);
+  const water=new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({
+    color:p.color, roughness:.12, metalness:.35, flatShading:true,
+    transparent:true, opacity:.88
+  }));
+  water.position.y=-p.profundidade*.1; water.name='agua'; g.add(water);
+  /* juncos na margem */
+  if(p.juncos>0){
+    for(let i=0;i<p.juncos;i++){
+      const a=(i/p.juncos)*Math.PI*2 + p.raio;
+      const r=p.raio*(1.03+Math.abs(Math.sin(i*2.3))*.09);
+      const h=.3+Math.abs(Math.sin(i*1.7))*.5;
+      const reed=new THREE.Mesh(new THREE.BoxGeometry(.07,h,.07), mat(0x4A5D43));
+      reed.position.set(Math.cos(a)*r, h/2, Math.sin(a)*r);
+      reed.name='junco'; g.add(reed);
+    }
+  }
+  return g;
+}
+const LAKE_PARAMS=[
+  {k:'raio',        l:'Raio',        min:1, max:12,step:.2,v:3.5},
+  {k:'profundidade',l:'Profundidade',min:.2,max:2, step:.1,v:.6},
+  {k:'lados',       l:'Lados',       min:5, max:24,step:1, v:14},
+  {k:'juncos',      l:'Juncos',      min:0, max:30,step:1, v:12},
+];
+
+/* --- CASA DA FAZENDA --- */
+function makeFarmhouse(p){
+  const g=new THREE.Group();
+  const body=mat(p.color);
+  const w=p.largura, d=p.profundidade, h=p.altura;
+
+  const walls=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), body);
+  walls.position.y=h/2; walls.name='paredes'; g.add(walls);
+
+  /* telhado de duas águas: prisma triangular */
+  const roofGeo=new THREE.CylinderGeometry(w*.75, w*.75, d*1.1, 3, 1);
+  roofGeo.rotateZ(Math.PI/2); roofGeo.rotateY(Math.PI/2);
+  roofGeo.scale(1, 1, p.telhado/(w*.75)/1.5);
+  const roof=new THREE.Mesh(roofGeo, mat(p.corTelhado));
+  roof.position.y=h+p.telhado*.5;
+  roof.rotation.y=Math.PI/2;
+  roof.name='telhado'; g.add(roof);
+
+  /* varanda */
+  if(p.varanda){
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(w*1.05, h*.06, d*.32), mat(0x7A5230));
+    deck.position.set(0, h*.03, d/2+d*.16); deck.name='varanda'; g.add(deck);
+    for(let i=0;i<3;i++){
+      const x=(i-1)*(w*.38);
+      const post=new THREE.Mesh(new THREE.BoxGeometry(w*.05,h*.62,w*.05), mat(0x7A5230));
+      post.position.set(x, h*.34, d/2+d*.3); post.name='pilar_varanda'; g.add(post);
+    }
+    const cover=new THREE.Mesh(new THREE.BoxGeometry(w*1.05,h*.05,d*.36), mat(p.corTelhado));
+    cover.position.set(0, h*.66, d/2+d*.16); cover.name='cobertura_varanda'; g.add(cover);
+  }
+
+  /* porta e janelas */
+  const door=new THREE.Mesh(new THREE.BoxGeometry(w*.16,h*.5,d*.05), mat(0x5C4128));
+  door.position.set(0, h*.25, d/2+d*.01); door.name='porta'; g.add(door);
+  const glass=mat(0xBFD4E8);
+  [-1,1].forEach(s=>{
+    const win=new THREE.Mesh(new THREE.BoxGeometry(w*.15,h*.26,d*.05), glass);
+    win.position.set(s*w*.3, h*.55, d/2+d*.01); win.name='janela'; g.add(win);
+    const win2=win.clone(); win2.position.z=-d/2; g.add(win2);
+  });
+  /* chaminé */
+  if(p.chamine){
+    const ch=new THREE.Mesh(new THREE.BoxGeometry(w*.12,p.telhado*.9,w*.12), mat(0x8C4A3A));
+    ch.position.set(w*.28, h+p.telhado*.75, -d*.2); ch.name='chamine'; g.add(ch);
+  }
+  return g;
+}
+const HOUSE_PARAMS=[
+  {k:'largura',     l:'Largura',      min:1.5,max:12,step:.2,v:4.5},
+  {k:'profundidade',l:'Profundidade', min:1.5,max:12,step:.2,v:3.5},
+  {k:'altura',      l:'Altura',       min:1.5,max:8, step:.2,v:2.6},
+  {k:'telhado',     l:'Telhado',      min:.4, max:4, step:.1,v:1.4},
+];
+
+/* --- CELEIRO --- */
+function makeBarn(p){
+  const g=new THREE.Group();
+  const body=mat(p.color);
+  const w=p.largura, d=p.profundidade, h=p.altura;
+
+  const walls=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), body);
+  walls.position.y=h/2; walls.name='paredes'; g.add(walls);
+
+  /* telhado gambrel (quebrado) — assinatura do celeiro */
+  const mk=(len,ang,y,z)=>{
+    const seg=new THREE.Mesh(new THREE.BoxGeometry(w*1.06,p.espTelhado,len), mat(p.corTelhado));
+    seg.position.set(0,y,z); seg.rotation.x=ang; seg.name='telhado'; g.add(seg);
+  };
+  const hR=p.telhado;
+  [-1,1].forEach(s=>{
+    mk(d*.34, s*.62, h+hR*.22, s*d*.32);
+    mk(d*.30, s*1.18, h+hR*.66, s*d*.11);
+  });
+  /* frontões triangulares */
+  [-1,1].forEach(s=>{
+    const gable=new THREE.Mesh(new THREE.CylinderGeometry(d*.5,d*.5,p.espTelhado*.8,3,1), body);
+    gable.rotation.set(Math.PI/2,0,0);
+    gable.position.set(s*w/2, h+hR*.34, 0);
+    gable.rotation.y=Math.PI/2;
+    gable.name='frontao'; g.add(gable);
+  });
+
+  /* portão duplo */
+  const doorM=mat(p.corPorta);
+  [-1,1].forEach(s=>{
+    const dr=new THREE.Mesh(new THREE.BoxGeometry(w*.17,h*.72,d*.04), doorM);
+    dr.position.set(s*w*.09, h*.36, d/2+d*.01); dr.name='porta'; g.add(dr);
+  });
+  /* X decorativo do portão */
+  [-1,1].forEach(s=>{
+    [-1,1].forEach(t=>{
+      const bar=new THREE.Mesh(new THREE.BoxGeometry(w*.19,h*.045,d*.02), mat(0xF5F2E8));
+      bar.position.set(s*w*.09, h*.36, d/2+d*.03);
+      bar.rotation.z=t*.9; bar.name='trave'; g.add(bar);
+    });
+  });
+  /* feno no sótão */
+  const loft=new THREE.Mesh(new THREE.BoxGeometry(w*.16,h*.18,d*.04), mat(0x2A2620));
+  loft.position.set(0, h+hR*.42, d/2+d*.01); loft.name='janela_sotao'; g.add(loft);
+  return g;
+}
+const BARN_PARAMS=[
+  {k:'largura',     l:'Largura',      min:2, max:14,step:.2,v:6},
+  {k:'profundidade',l:'Profundidade', min:2, max:14,step:.2,v:4.5},
+  {k:'altura',      l:'Altura',       min:1.5,max:9, step:.2,v:3.2},
+  {k:'telhado',     l:'Telhado',      min:.5, max:4, step:.1,v:1.8},
+  {k:'espTelhado',  l:'Esp. telhado', min:.05,max:.4,step:.05,v:.15},
+];
+
+/* --- SILO --- */
+function makeSilo(p){
+  const g=new THREE.Group(); const m=mat(p.color);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(p.raio,p.raio,p.altura,p.lados), m);
+  body.position.y=p.altura/2; body.name='corpo'; g.add(body);
+  /* anéis horizontais — corrugação */
+  const n=Math.max(2,Math.floor(p.altura/p.raio*1.4));
+  for(let i=1;i<n;i++){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(p.raio*1.02,p.raio*.035,5,p.lados), m);
+    ring.rotation.x=Math.PI/2;
+    ring.position.y=(i/n)*p.altura; ring.name='anel'; g.add(ring);
+  }
+  /* cúpula */
+  const dome=new THREE.Mesh(
+    new THREE.SphereGeometry(p.raio*1.04,p.lados,7,0,Math.PI*2,0,Math.PI*.5),
+    mat(p.corTopo)
+  );
+  dome.position.y=p.altura; dome.name='cupula'; g.add(dome);
+  /* escada lateral */
+  if(p.escada){
+    const steps=Math.floor(p.altura/.35);
+    for(let i=0;i<steps;i++){
+      const st=new THREE.Mesh(new THREE.BoxGeometry(p.raio*.5,.05,.05), mat(0x3A3D42));
+      st.position.set(0, i*.35+.2, p.raio*1.06); st.name='degrau'; g.add(st);
+    }
+  }
+  return g;
+}
+const SILO_PARAMS=[
+  {k:'altura',l:'Altura',min:1.5,max:14,step:.2,v:6},
+  {k:'raio',  l:'Raio',  min:.4, max:3, step:.1,v:1.2},
+  {k:'lados', l:'Lados', min:6,  max:24,step:1, v:14},
+];
+
+/* --- CERCA --- */
+function makeFence(p){
+  const g=new THREE.Group();
+  const wood=mat(p.color);
+  const n=Math.max(2,Math.floor(p.comprimento/p.espacamento));
+  const step=p.comprimento/n;
+  /* mourões */
+  for(let i=0;i<=n;i++){
+    const x=-p.comprimento/2+i*step;
+    const post=new THREE.Mesh(new THREE.BoxGeometry(p.espessura,p.altura,p.espessura), wood);
+    post.position.set(x,p.altura/2,0); post.name='mourao'; g.add(post);
+  }
+  /* travessas horizontais */
+  for(let j=0;j<p.travessas;j++){
+    const y=p.altura*(0.28+j*(0.62/Math.max(1,p.travessas-1||1)));
+    const rail=new THREE.Mesh(
+      new THREE.BoxGeometry(p.comprimento, p.espessura*.7, p.espessura*.5), wood);
+    rail.position.set(0, p.travessas===1?p.altura*.6:y, 0);
+    rail.name='travessa'; g.add(rail);
+  }
+  return g;
+}
+const FENCE_PARAMS=[
+  {k:'comprimento',l:'Comprimento',min:1,max:30,step:.5,v:8},
+  {k:'altura',     l:'Altura',     min:.4,max:2.5,step:.1,v:1.1},
+  {k:'espacamento',l:'Espaçamento',min:.5,max:4, step:.1,v:1.6},
+  {k:'travessas',  l:'Travessas',  min:1, max:4, step:1, v:2},
+  {k:'espessura',  l:'Espessura',  min:.04,max:.3,step:.02,v:.1},
+];
+
+/* --- CAIXA D'ÁGUA / MOINHO --- */
+function makeWindmill(p){
+  const g=new THREE.Group();
+  const steel=mat(p.color);
+  /* torre treliçada: 4 pernas inclinadas */
+  const spread=p.base/2, top=p.topo/2;
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sz])=>{
+    const x1=sx*spread, z1=sz*spread, x2=sx*top, z2=sz*top;
+    const len=Math.hypot(x2-x1, p.altura, z2-z1);
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(.08,len,.08), steel);
+    leg.position.set((x1+x2)/2, p.altura/2, (z1+z2)/2);
+    leg.lookAt(new THREE.Vector3(x2, p.altura, z2));
+    leg.rotateX(Math.PI/2);
+    leg.name='perna'; g.add(leg);
+  });
+  /* travessas horizontais */
+  const lv=Math.max(2,Math.floor(p.altura/1.2));
+  for(let i=1;i<=lv;i++){
+    const t=i/lv;
+    const r=spread+(top-spread)*t;
+    [[1,0],[0,1]].forEach(([ax,az])=>{
+      const bar=new THREE.Mesh(new THREE.BoxGeometry(ax?r*2:.06,.06,az?r*2:.06), steel);
+      bar.position.set(ax?0:r*(i%2?1:-1), t*p.altura, az?0:r*(i%2?-1:1));
+      bar.name='travessa'; g.add(bar);
+    });
+  }
+  /* roda de pás */
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.2,8), steel);
+  hub.rotation.x=Math.PI/2; hub.position.y=p.altura+p.roda*.5;
+  hub.name='cubo'; g.add(hub);
+  for(let i=0;i<p.pas;i++){
+    const a=(i/p.pas)*Math.PI*2;
+    const blade=new THREE.Mesh(new THREE.BoxGeometry(p.roda*.16,p.roda*.42,.03), mat(p.corPas));
+    blade.position.set(Math.cos(a)*p.roda*.3, p.altura+p.roda*.5+Math.sin(a)*p.roda*.3, .12);
+    blade.rotation.z=-a+Math.PI/2; blade.name='pa'; g.add(blade);
+  }
+  /* leme */
+  const vane=new THREE.Mesh(new THREE.BoxGeometry(.04,p.roda*.3,p.roda*.42), mat(p.corPas));
+  vane.position.set(0,p.altura+p.roda*.5,-p.roda*.42); vane.name='leme'; g.add(vane);
+  return g;
+}
+const WINDMILL_PARAMS=[
+  {k:'altura',l:'Altura torre',min:1.5,max:12,step:.2,v:5},
+  {k:'base',  l:'Base',        min:.5, max:4, step:.1,v:1.4},
+  {k:'topo',  l:'Topo',        min:.2, max:2, step:.1,v:.5},
+  {k:'roda',  l:'Roda',        min:.5, max:4, step:.1,v:1.6},
+  {k:'pas',   l:'Pás',         min:4,  max:20,step:1, v:12},
+];
+/* ============ ANIMAIS (estilo LEGO, blocos) ============ */
+
+/* --- BOI / VACA --- */
+function makeCow(p){
+  const g=new THREE.Group();
+  const body=mat(p.color);
+  const spot=mat(p.corManchas);
+  const u=p.altura/1.4;
+
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(u*.85,u*.72,u*1.6), body);
+  torso.position.y=u*.95; torso.name='tronco'; g.add(torso);
+  if(p.manchas){
+    [[.3,1.05,.4],[-.32,.95,-.3],[.15,1.25,-.55]].forEach(([x,y,z])=>{
+      const sp=new THREE.Mesh(new THREE.BoxGeometry(u*.3,u*.24,u*.3), spot);
+      sp.position.set(x*u*1.05, y*u, z*u); sp.name='mancha'; g.add(sp);
+    });
+  }
+  const head=new THREE.Mesh(new THREE.BoxGeometry(u*.52,u*.5,u*.55), body);
+  head.position.set(0,u*1.12,u*1.0); head.name='cabeca'; g.add(head);
+  const snout=new THREE.Mesh(new THREE.BoxGeometry(u*.34,u*.26,u*.16), mat(0xE8B4B8));
+  snout.position.set(0,u*1.0,u*1.3); snout.name='focinho'; g.add(snout);
+  [-1,1].forEach(s=>{
+    const ear=new THREE.Mesh(new THREE.BoxGeometry(u*.16,u*.1,u*.2), body);
+    ear.position.set(s*u*.3,u*1.28,u*.98); ear.name='orelha'; g.add(ear);
+  });
+  if(p.chifres){
+    [-1,1].forEach(s=>{
+      const horn=new THREE.Mesh(new THREE.CylinderGeometry(u*.05,u*.07,u*.22,6), mat(0xE0D8C0));
+      horn.position.set(s*u*.18,u*1.42,u*.95);
+      horn.rotation.z=s*.5; horn.name='chifre'; g.add(horn);
+    });
+  }
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(u*.19,u*.62,u*.19), body);
+    leg.position.set(sx*u*.28, u*.31, sz*u*.55); leg.name='pata'; g.add(leg);
+    const hoof=new THREE.Mesh(new THREE.BoxGeometry(u*.21,u*.1,u*.21), mat(0x2A2620));
+    hoof.position.set(sx*u*.28, u*.05, sz*u*.55); hoof.name='casco'; g.add(hoof);
+  });
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(u*.07,u*.5,u*.07), body);
+  tail.position.set(0,u*1.0,-u*.85); tail.rotation.x=.3; tail.name='rabo'; g.add(tail);
+  if(p.ubere){
+    const ud=new THREE.Mesh(new THREE.BoxGeometry(u*.3,u*.2,u*.3), mat(0xE8B4B8));
+    ud.position.set(0,u*.55,-u*.25); ud.name='ubere'; g.add(ud);
+  }
+  return g;
+}
+const COW_PARAMS=[
+  {k:'altura',l:'Altura',min:.4,max:3,step:.05,v:1.4},
+];
+
+/* --- GALINHA --- */
+function makeChicken(p){
+  const g=new THREE.Group();
+  const body=mat(p.color);
+  const u=p.altura/.5;
+
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(u*.2,u*.22,u*.28), body);
+  torso.position.y=u*.26; torso.name='corpo'; g.add(torso);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(u*.14,u*.15,u*.14), body);
+  head.position.set(0,u*.44,u*.1); head.name='cabeca'; g.add(head);
+  const beak=new THREE.Mesh(new THREE.ConeGeometry(u*.045,u*.1,4), mat(0xE8A33D));
+  beak.rotation.x=Math.PI/2; beak.position.set(0,u*.43,u*.2); beak.name='bico'; g.add(beak);
+  const comb=new THREE.Mesh(new THREE.BoxGeometry(u*.04,u*.08,u*.11), mat(0xD32F2F));
+  comb.position.set(0,u*.54,u*.09); comb.name='crista'; g.add(comb);
+  [-1,1].forEach(s=>{
+    const wing=new THREE.Mesh(new THREE.BoxGeometry(u*.04,u*.14,u*.2), body);
+    wing.position.set(s*u*.11,u*.28,0); wing.name='asa'; g.add(wing);
+  });
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(u*.14,u*.16,u*.06), body);
+  tail.position.set(0,u*.34,-u*.16); tail.rotation.x=-.4; tail.name='cauda'; g.add(tail);
+  [-1,1].forEach(s=>{
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(u*.035,u*.16,u*.035), mat(0xE8A33D));
+    leg.position.set(s*u*.06,u*.08,0); leg.name='perna'; g.add(leg);
+    const foot=new THREE.Mesh(new THREE.BoxGeometry(u*.07,u*.03,u*.1), mat(0xE8A33D));
+    foot.position.set(s*u*.06,u*.015,u*.02); foot.name='pe'; g.add(foot);
+  });
+  return g;
+}
+const CHICKEN_PARAMS=[
+  {k:'altura',l:'Altura',min:.15,max:1.2,step:.02,v:.5},
+];
+
+/* --- PORCO --- */
+function makePig(p){
+  const g=new THREE.Group();
+  const body=mat(p.color);
+  const u=p.altura/.8;
+
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(u*.44,u*.4,u*.8), body);
+  torso.position.y=u*.5; torso.name='corpo'; g.add(torso);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(u*.32,u*.3,u*.28), body);
+  head.position.set(0,u*.54,u*.52); head.name='cabeca'; g.add(head);
+  const snout=new THREE.Mesh(new THREE.CylinderGeometry(u*.1,u*.1,u*.1,8), mat(0xE8A0A8));
+  snout.rotation.x=Math.PI/2; snout.position.set(0,u*.5,u*.7); snout.name='focinho'; g.add(snout);
+  [-1,1].forEach(s=>{
+    const ear=new THREE.Mesh(new THREE.BoxGeometry(u*.1,u*.12,u*.05), body);
+    ear.position.set(s*u*.12,u*.7,u*.5); ear.rotation.z=s*.3; ear.name='orelha'; g.add(ear);
+  });
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(u*.13,u*.3,u*.13), body);
+    leg.position.set(sx*u*.14,u*.15,sz*u*.26); leg.name='pata'; g.add(leg);
+  });
+  const tail=new THREE.Mesh(new THREE.TorusGeometry(u*.07,u*.025,5,10,Math.PI*1.6), body);
+  tail.position.set(0,u*.62,-u*.42); tail.rotation.y=Math.PI/2; tail.name='rabo'; g.add(tail);
+  return g;
+}
+const PIG_PARAMS=[
+  {k:'altura',l:'Altura',min:.25,max:2,step:.05,v:.8},
+];
+
+/* ============ VEÍCULOS ============ */
+
+/* --- TRATOR --- */
+function makeTractor(p){
+  const g=new THREE.Group();
+  const body=mat(p.color);
+  const tire=mat(0x1E1E20);
+  const rim=mat(p.corRodas);
+  const u=p.escala;
+
+  const chassis=new THREE.Mesh(new THREE.BoxGeometry(u*.9,u*.4,u*2.0), body);
+  chassis.position.y=u*.75; chassis.name='chassi'; g.add(chassis);
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(u*.72,u*.46,u*.95), body);
+  hood.position.set(0,u*1.13,u*.5); hood.name='capo'; g.add(hood);
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(u*.06,u*.06,u*.75,8), mat(0x3A3D42));
+  pipe.position.set(u*.26,u*1.72,u*.85); pipe.name='escapamento'; g.add(pipe);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(u*.42,u*.36,u*.36), mat(0x2A2620));
+  seat.position.set(0,u*1.14,-u*.45); seat.name='banco'; g.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(u*.42,u*.4,u*.1), mat(0x2A2620));
+  back.position.set(0,u*1.4,-u*.62); back.name='encosto'; g.add(back);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(u*.17,u*.035,6,12), mat(0x3A3D42));
+  wheel.position.set(0,u*1.42,-u*.1); wheel.rotation.x=1.1; wheel.name='volante'; g.add(wheel);
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(u*.04,u*.04,u*.4,6), mat(0x3A3D42));
+  col.position.set(0,u*1.26,-u*.02); col.rotation.x=.42; col.name='coluna'; g.add(col);
+
+  [-1,1].forEach(s=>{
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(u*.62,u*.62,u*.28,14), tire);
+    t.rotation.z=Math.PI/2; t.position.set(s*u*.62,u*.62,-u*.5);
+    t.name='roda_traseira'; g.add(t);
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(u*.3,u*.3,u*.3,10), rim);
+    r.rotation.z=Math.PI/2; r.position.set(s*u*.62,u*.62,-u*.5);
+    r.name='aro'; g.add(r);
+  });
+  [-1,1].forEach(s=>{
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(u*.32,u*.32,u*.2,12), tire);
+    t.rotation.z=Math.PI/2; t.position.set(s*u*.5,u*.32,u*.75);
+    t.name='roda_dianteira'; g.add(t);
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(u*.15,u*.15,u*.22,8), rim);
+    r.rotation.z=Math.PI/2; r.position.set(s*u*.5,u*.32,u*.75);
+    r.name='aro'; g.add(r);
+  });
+  [-1,1].forEach(s=>{
+    const lamp=new THREE.Mesh(new THREE.CylinderGeometry(u*.07,u*.07,u*.05,8), mat(0xF2E9B8));
+    lamp.rotation.x=Math.PI/2; lamp.position.set(s*u*.24,u*1.24,u*.98);
+    lamp.name='farol'; g.add(lamp);
+  });
+  return g;
+}
+const TRACTOR_PARAMS=[
+  {k:'escala',l:'Escala',min:.4,max:3,step:.05,v:1},
+];
+
+/* --- CARRO / PICAPE --- */
+function makeCar(p){
+  const g=new THREE.Group();
+  const body=mat(p.color);
+  const glass=mat(0xBFD4E8);
+  const tire=mat(0x1E1E20);
+  const u=p.escala;
+
+  const base=new THREE.Mesh(new THREE.BoxGeometry(u*.92,u*.42,u*2.3), body);
+  base.position.y=u*.52; base.name='carroceria'; g.add(base);
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(u*.86,u*.42,u*.95), body);
+  cab.position.set(0,u*.94,u*.2); cab.name='cabine'; g.add(cab);
+  const wsh=new THREE.Mesh(new THREE.BoxGeometry(u*.78,u*.3,u*.04), glass);
+  wsh.position.set(0,u*.95,u*.68); wsh.name='parabrisa'; g.add(wsh);
+  const rear=new THREE.Mesh(new THREE.BoxGeometry(u*.78,u*.3,u*.04), glass);
+  rear.position.set(0,u*.95,-u*.28); rear.name='vidro_traseiro'; g.add(rear);
+  [-1,1].forEach(s=>{
+    const side=new THREE.Mesh(new THREE.BoxGeometry(u*.04,u*.28,u*.86), glass);
+    side.position.set(s*u*.44,u*.95,u*.2); side.name='vidro_lateral'; g.add(side);
+  });
+  if(p.cacamba){
+    [-1,1].forEach(s=>{
+      const w=new THREE.Mesh(new THREE.BoxGeometry(u*.06,u*.3,u*.92), body);
+      w.position.set(s*u*.43,u*.86,-u*.72); w.name='lateral_cacamba'; g.add(w);
+    });
+    const tg=new THREE.Mesh(new THREE.BoxGeometry(u*.92,u*.3,u*.06), body);
+    tg.position.set(0,u*.86,-u*1.14); tg.name='tampa_cacamba'; g.add(tg);
+  }
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(u*.3,u*.3,u*.18,12), tire);
+    t.rotation.z=Math.PI/2; t.position.set(sx*u*.48,u*.3,sz*u*.75);
+    t.name='roda'; g.add(t);
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(u*.14,u*.14,u*.2,8), mat(p.corRodas));
+    r.rotation.z=Math.PI/2; r.position.set(sx*u*.48,u*.3,sz*u*.75);
+    r.name='aro'; g.add(r);
+  });
+  [-1,1].forEach(s=>{
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(u*.16,u*.1,u*.04), mat(0xF2E9B8));
+    lamp.position.set(s*u*.3,u*.56,u*1.16); lamp.name='farol'; g.add(lamp);
+    const tl=new THREE.Mesh(new THREE.BoxGeometry(u*.14,u*.09,u*.04), mat(0xD32F2F));
+    tl.position.set(s*u*.32,u*.56,-u*1.16); tl.name='lanterna'; g.add(tl);
+  });
+  return g;
+}
+const CAR_PARAMS=[
+  {k:'escala',l:'Escala',min:.4,max:3,step:.05,v:1.6},
+];
+
+/* --- BLOCO (primitiva livre) --- */
+function makeBlock(p){
+  const g=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.BoxGeometry(p.x,p.y,p.z),mat(p.color));
+  b.position.y=p.y/2; b.name='bloco'; g.add(b);
+  return g;
+}
+const BLOCK_PARAMS=[
+  {k:'x',l:'Largura X',min:.2,max:20,step:.2,v:2},
+  {k:'y',l:'Altura Y', min:.2,max:20,step:.2,v:2},
+  {k:'z',l:'Profund. Z',min:.2,max:20,step:.2,v:2},
+];
+
+const ICON2 = {
+  keep:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 14V5l2-2v2h3V3l2 2 2-2v2h3v9"/><path d="M6 14v-4h4v4"/></svg>',
+  gate:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 14V4h12v10"/><path d="M6 14V9a2 2 0 014 0v5"/></svg>',
+  acc:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 10a5 5 0 0110 0"/><path d="M2 10h12"/></svg>',
+};
+
+const ICON3 = {
+  farm:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 14V7l6-4 6 4v7"/><path d="M6 14v-4h4v4"/></svg>',
+  animal:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 7v5M13 7v5M3 9h10"/><ellipse cx="8" cy="6" rx="5" ry="3"/></svg>',
+  vehicle:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 11h12"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><path d="M3 11V7h5l2 3h3"/></svg>',
+  land:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 12c2-4 4-4 5-1s3 3 4 0 3-3 5 1"/></svg>',
+};
+
+const CATALOG = [
+  { group:'Castelo', tema:['castelo'], icon:ICON2.keep, items:[
+    {id:'keep',    label:'Corpo do castelo', build:makeKeep,        params:KEEP_PARAMS,   color:0x8C8F96, extra:{corTelhado:0xC0492B}},
+    {id:'gate',    label:'Portão fortificado',build:makeGatehouse,  params:GATE_PARAMS,   color:0x8C8F96, extra:{grade:true}},
+    {id:'wall',    label:'Muralha',          build:makeWall,        params:WALL_PARAMS,   color:0x8C8F96},
+  ]},
+  { group:'Torres', tema:['castelo'], icon:ICON.tower, items:[
+    {id:'ctower',  label:'Torre de canto',   build:makeCornerTower, params:CTOWER_PARAMS, color:0x8C8F96, extra:{corTelhado:0xC0492B, varanda:true}},
+    {id:'tower',   label:'Torre simples',    build:makeTower,       params:TOWER_PARAMS,  color:0x8C8F96, extra:{corTelhado:0xC0492B}},
+  ]},
+  { group:'Fazenda', tema:['fazenda'], icon:ICON3.farm, items:[
+    {id:'house',   label:'Casa da fazenda',  build:makeFarmhouse, params:HOUSE_PARAMS, color:0xF5F2E8,
+     extra:{corTelhado:0xC0492B, varanda:true, chamine:true}},
+    {id:'barn',    label:'Celeiro',          build:makeBarn,      params:BARN_PARAMS,  color:0xD32F2F,
+     extra:{corTelhado:0x5E6167, corPorta:0xF5F2E8}},
+    {id:'silo',    label:'Silo',             build:makeSilo,      params:SILO_PARAMS,  color:0xD6C9A8,
+     extra:{corTopo:0x8C8F96, escada:true}},
+    {id:'fence',   label:'Cerca',            build:makeFence,     params:FENCE_PARAMS, color:0x7A5230},
+    {id:'windmill',label:'Cata-vento',       build:makeWindmill,  params:WINDMILL_PARAMS, color:0x8C8F96,
+     extra:{corPas:0xF5F2E8}},
+  ]},
+  { group:'Terreno', tema:['fazenda','castelo'], icon:ICON3.land, items:[
+    {id:'terrain', label:'Terreno / colinas',build:makeTerrain, params:TERRAIN_PARAMS, color:0x4A7A3D},
+    {id:'lake',    label:'Lago',             build:makeLake,    params:LAKE_PARAMS,    color:0x3D7A9E,
+     extra:{corMargem:0x7A5230}},
+    {id:'tree',    label:'Árvore',           build:makeTree,    params:TREE_PARAMS,    color:0x4A5D43},
+  ]},
+  { group:'Animais', tema:['fazenda'], icon:ICON3.animal, items:[
+    {id:'cow',     label:'Boi / vaca',       build:makeCow,     params:COW_PARAMS,     color:0xF5F2E8,
+     extra:{corManchas:0x1E1E20, manchas:true, chifres:true, ubere:false}},
+    {id:'chicken', label:'Galinha',          build:makeChicken, params:CHICKEN_PARAMS, color:0xF5F2E8},
+    {id:'pig',     label:'Porco',            build:makePig,     params:PIG_PARAMS,     color:0xE8A0A8},
+  ]},
+  { group:'Veículos', tema:['fazenda'], icon:ICON3.vehicle, items:[
+    {id:'tractor', label:'Trator',           build:makeTractor, params:TRACTOR_PARAMS, color:0x2E8B45,
+     extra:{corRodas:0xB98A2E}},
+    {id:'car',     label:'Carro / picape',   build:makeCar,     params:CAR_PARAMS,     color:0x2E5C9E,
+     extra:{corRodas:0x8C8F96, cacamba:true}},
+  ]},
+  { group:'Pontes e acessos', tema:['castelo','fazenda'], icon:ICON.bridge, items:[
+    {id:'bridge',  label:'Ponte em arco',    build:makeBridge, params:BRIDGE_PARAMS, color:0x8C8F96, extra:{guarda:true}},
+    {id:'arch',    label:'Portal / arco',    build:makeArch,   params:ARCH_PARAMS,   color:0x8C8F96},
+    {id:'stairs',  label:'Escada',           build:makeStairs, params:STAIRS_PARAMS,color:0x6E7076},
+  ]},
+  { group:'Bonecos', tema:['castelo','fazenda'], icon:ICON.fig, items:[
+    {id:'figure',  label:'Boneco LEGO',      build:makeFigure, params:FIG_PARAMS, color:0x2E5C9E,
+     extra:{corPele:0xF2C94C, corPernas:0x3A3D42, rosto:true}},
+    {id:'helmet',  label:'Capacete',         build:makeHelmet, params:HELMET_PARAMS, color:0x8C8F96,
+     extra:{corCrista:0xC0492B}},
+  ]},
+  { group:'Genérico', tema:['castelo','fazenda'], icon:ICON.wall, items:[
+    {id:'block',   label:'Bloco',  build:makeBlock, params:BLOCK_PARAMS, color:0xD6C9A8},
+  ]},
+];
+const DEFS = {}; CATALOG.forEach(g=>g.items.forEach(i=>DEFS[i.id]=i));
+
+/* ============ CENA ============ */
+const root=document.getElementById('root');
+root.innerHTML=`
+  <div class="start" id="start">
+    <div class="start-inner">
+      <div class="start-brand">Atelier</div>
+      <h2 class="start-title">Escolha o cenário</h2>
+      <p class="start-sub">Você pode trocar de tema depois, sem perder o que já montou.</p>
+      <div class="cards">
+        <button class="card" data-tema="castelo">
+          <div class="card-art">
+            <svg viewBox="0 0 200 120" width="100%" height="100%">
+              <rect x="70" y="45" width="60" height="60" fill="#8C8F96" stroke="#5E6167" stroke-width="1.5"/>
+              <rect x="70" y="40" width="9" height="8" fill="#8C8F96"/><rect x="87" y="40" width="9" height="8" fill="#8C8F96"/>
+              <rect x="104" y="40" width="9" height="8" fill="#8C8F96"/><rect x="121" y="40" width="9" height="8" fill="#8C8F96"/>
+              <rect x="40" y="30" width="26" height="75" fill="#9BA0A6" stroke="#5E6167" stroke-width="1.5"/>
+              <polygon points="38,30 53,10 68,30" fill="#C0492B"/>
+              <rect x="134" y="30" width="26" height="75" fill="#9BA0A6" stroke="#5E6167" stroke-width="1.5"/>
+              <polygon points="132,30 147,10 162,30" fill="#C0492B"/>
+              <path d="M92 105 v-22 a8 8 0 0 1 16 0 v22 z" fill="#5C4128"/>
+              <rect x="46" y="46" width="6" height="9" fill="#3A3D42"/><rect x="146" y="46" width="6" height="9" fill="#3A3D42"/>
+              <line x1="20" y1="105" x2="180" y2="105" stroke="#6E7076" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Castelo</div>
+            <div class="card-desc">Torres, muralhas, portões e pontes</div>
+            <div class="card-tags">14 peças</div>
+          </div>
+        </button>
+        <button class="card" data-tema="fazenda">
+          <div class="card-art">
+            <svg viewBox="0 0 200 120" width="100%" height="100%">
+              <path d="M0 105 q30 -14 60 -4 t60 -3 t80 7 z" fill="#4A7A3D"/>
+              <rect x="30" y="58" width="52" height="40" fill="#D32F2F" stroke="#8C2A2A" stroke-width="1.5"/>
+              <polygon points="28,58 42,44 70,44 84,58" fill="#5E6167"/>
+              <polygon points="42,44 56,34 70,44" fill="#5E6167"/>
+              <rect x="48" y="74" width="16" height="24" fill="#F5F2E8"/>
+              <line x1="48" y1="74" x2="64" y2="98" stroke="#D32F2F" stroke-width="1.2"/>
+              <line x1="64" y1="74" x2="48" y2="98" stroke="#D32F2F" stroke-width="1.2"/>
+              <rect x="95" y="52" width="22" height="46" fill="#D6C9A8" stroke="#A89878" stroke-width="1.2"/>
+              <path d="M95 52 a11 8 0 0 1 22 0 z" fill="#8C8F96"/>
+              <line x1="95" y1="64" x2="117" y2="64" stroke="#A89878" stroke-width="1"/>
+              <line x1="95" y1="76" x2="117" y2="76" stroke="#A89878" stroke-width="1"/>
+              <line x1="95" y1="88" x2="117" y2="88" stroke="#A89878" stroke-width="1"/>
+              <g stroke="#8C8F96" stroke-width="1.6" fill="none">
+                <path d="M140 98 L146 58 M158 98 L152 58"/><path d="M143 80 h12 M141 90 h16"/>
+              </g>
+              <g fill="#F5F2E8" stroke="#8C8F96" stroke-width="0.8">
+                <circle cx="149" cy="55" r="2.4"/>
+                <path d="M149 55 L149 44 M149 55 L159 50 M149 55 L157 63 M149 55 L141 62 M149 55 L139 49"/>
+              </g>
+              <ellipse cx="172" cy="94" rx="13" ry="7" fill="#F5F2E8" stroke="#B8B0A0" stroke-width="1"/>
+              <circle cx="176" cy="88" r="4.5" fill="#F5F2E8" stroke="#B8B0A0" stroke-width="1"/>
+              <rect x="164" y="98" width="2" height="6" fill="#F5F2E8"/><rect x="178" y="98" width="2" height="6" fill="#F5F2E8"/>
+              <ellipse cx="168" cy="93" rx="4" ry="3" fill="#1E1E20"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Fazenda</div>
+            <div class="card-desc">Celeiro, silo, cata-vento, animais e trator</div>
+            <div class="card-tags">19 peças</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <h1>Atelier</h1>
+    <span class="sub" id="temaLabel">Castelo</span>
+    <button class="hdr-btn" id="btnTrocar">Trocar cenário</button>
+    <div class="spacer"></div>
+    <span class="count" id="count">0 peças</span>
+    <button class="hdr-btn" id="btnObj">.OBJ</button>
+    <button class="hdr-btn primary" id="btnGlb">Exportar .GLB</button>
+  </header>
+  <div class="shell">
+    <aside class="catalog" id="catalog"></aside>
+    <main class="viewport" id="vp">
+      <div class="empty" id="empty">
+        <div style="font-size:15px;letter-spacing:.1em">CENA VAZIA</div>
+        <p>Escolha uma peça no catálogo à esquerda</p>
+      </div>
+      <div class="hint">Arrastar = orbitar · Scroll = zoom · Clique numa peça = selecionar<br>W mover · E girar · R escalar · Delete apagar</div>
+    </main>
+    <aside class="inspector" id="inspector"></aside>
+  </div>
+`;
+
+const vp=document.getElementById('vp');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xCFC6AE);
+scene.fog=new THREE.Fog(0xCFC6AE, 40, 110);
+
+const camera=new THREE.PerspectiveCamera(45, 1, .1, 500);
+camera.position.set(11,8,13);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+vp.appendChild(renderer.domElement);
+
+const orbit=new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping=true; orbit.dampingFactor=.08;
+orbit.target.set(0,1.5,0);
+
+// luz
+scene.add(new THREE.HemisphereLight(0xF0E6CC, 0x6E6350, 1.0));
+const sun=new THREE.DirectionalLight(0xFFF4DC, 1.5);
+sun.position.set(9,14,7); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+const d=22;
+sun.shadow.camera.left=-d; sun.shadow.camera.right=d;
+sun.shadow.camera.top=d;   sun.shadow.camera.bottom=-d;
+sun.shadow.camera.near=.5; sun.shadow.camera.far=60;
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias=-0.0006;
+scene.add(sun);
+
+const fill=new THREE.DirectionalLight(0xBFC8D8, .35);
+fill.position.set(-8,5,-9);
+scene.add(fill);
+
+// chão + grade
+const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(200,200),
+  new THREE.ShadowMaterial({opacity:.24})
+);
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; ground.name='__ground';
+scene.add(ground);
+const grid=new THREE.GridHelper(60,60, 0x8A8270, 0xB8AF98);
+grid.material.opacity=.5; grid.material.transparent=true; grid.name='__grid';
+scene.add(grid);
+
+// grupo exportável
+const world=new THREE.Group(); world.name='Cenario'; scene.add(world);
+
+// gizmo
+const gizmo=new TransformControls(camera, renderer.domElement);
+gizmo.setSize(.72);
+gizmo.addEventListener('dragging-changed', e=>orbit.enabled=!e.value);
+gizmo.addEventListener('objectChange', ()=>renderInspector());
+scene.add(gizmo);
+
+/* ============ ESTADO ============ */
+let objects=[]; // {uuid, defId, label, params, color, extra, group}
+let selected=null;
+let counter={};
+
+function addPart(defId){
+  const def=DEFS[defId];
+  const params={}; def.params.forEach(p=>params[p.k]=p.v);
+  const extra=Object.assign({}, def.extra||{});
+  const entry={
+    defId, label:def.label, params, color:def.color, extra,
+    group:null, id:crypto.randomUUID()
+  };
+  counter[defId]=(counter[defId]||0)+1;
+  entry.name=`${def.label}_${String(counter[defId]).padStart(2,'0')}`;
+  rebuild(entry);
+  const box=new THREE.Box3().setFromObject(entry.group);
+  const size=box.getSize(new THREE.Vector3());
+  if(entry.defId==='terrain'){
+    // terreno é o palco: nasce centrado na origem, sob as demais peças
+    entry.group.position.set(0,0,0);
+  } else {
+    // demais peças: lado a lado, ignorando o terreno no cálculo
+    let cursorX=0;
+    objects.forEach(o=>{
+      if(o.defId==='terrain') return;
+      const b=new THREE.Box3().setFromObject(o.group);
+      cursorX=Math.max(cursorX, b.max.x);
+    });
+    entry.group.position.set(cursorX + size.x/2 + 1.2, -box.min.y, 0);
+  }
+  objects.push(entry);
+  select(entry);
+  refreshUI();
+}
+
+function rebuild(entry){
+  const def=DEFS[entry.defId];
+  const old=entry.group;
+  const pos=old?old.position.clone():null;
+  const rot=old?old.rotation.clone():null;
+  const scl=old?old.scale.clone():null;
+  if(old){ world.remove(old); disposeGroup(old); }
+  const p=Object.assign({}, entry.params, entry.extra, {color:entry.color});
+  const g=def.build(p);
+  g.name=entry.name;
+  g.traverse(o=>{ if(o.isMesh){o.castShadow=true; o.receiveShadow=true; o.userData.entryId=entry.id;} });
+  g.userData.entryId=entry.id;
+  if(pos){ g.position.copy(pos); g.rotation.copy(rot); g.scale.copy(scl); }
+  entry.group=g;
+  world.add(g);
+  if(selected===entry) gizmo.attach(g);
+}
+
+function disposeGroup(g){
+  g.traverse(o=>{ if(o.isMesh){o.geometry.dispose(); o.material.dispose();} });
+}
+
+function select(entry){
+  selected=entry;
+  if(entry){ gizmo.attach(entry.group); } else { gizmo.detach(); }
+  refreshUI();
+}
+
+function removeEntry(entry){
+  if(selected===entry){ gizmo.detach(); selected=null; }
+  world.remove(entry.group); disposeGroup(entry.group);
+  objects=objects.filter(o=>o!==entry);
+  refreshUI();
+}
+
+/* ============ PICKING ============ */
+const ray=new THREE.Raycaster(), mouse=new THREE.Vector2();
+let downXY=null;
+renderer.domElement.addEventListener('pointerdown', e=>{ downXY=[e.clientX,e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e=>{
+  if(!downXY) return;
+  const moved=Math.hypot(e.clientX-downXY[0], e.clientY-downXY[1]);
+  downXY=null;
+  if(moved>4) return;
+  if(gizmo.dragging) return;
+  const r=renderer.domElement.getBoundingClientRect();
+  mouse.x=((e.clientX-r.left)/r.width)*2-1;
+  mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(world.children, true);
+  if(hits.length){
+    let o=hits[0].object;
+    while(o && !o.userData.entryId) o=o.parent;
+    const entry=objects.find(x=>x.id===o?.userData.entryId);
+    if(entry) select(entry);
+  } else select(null);
+});
+
+window.addEventListener('keydown', e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='w'||e.key==='W') gizmo.setMode('translate');
+  if(e.key==='e'||e.key==='E') gizmo.setMode('rotate');
+  if(e.key==='r'||e.key==='R') gizmo.setMode('scale');
+  if((e.key==='Delete'||e.key==='Backspace') && selected) removeEntry(selected);
+});
+
+/* ============ UI: CATÁLOGO ============ */
+const catEl=document.getElementById('catalog');
+let temaAtivo='castelo';
+
+function renderCatalog(){
+  const grupos=CATALOG.filter(g=>g.tema.includes(temaAtivo));
+  catEl.innerHTML=grupos.map(g=>`
+    <div class="cat-group">
+      <div class="cat-title">${g.group}<span>${g.items.length}</span></div>
+      ${g.items.map(i=>`<button class="part" data-id="${i.id}">${g.icon}${i.label}</button>`).join('')}
+    </div>
+  `).join('');
+  catEl.querySelectorAll('.part').forEach(b=>b.onclick=()=>addPart(b.dataset.id));
+}
+
+/* ============ UI: INSPECTOR ============ */
+const inspEl=document.getElementById('inspector');
+
+function renderInspector(){
+  if(!selected){
+    inspEl.innerHTML=`
+      <div class="cat-title" style="margin-bottom:10px">Cena</div>
+      <div class="tree" id="tree"></div>
+      <div class="insp-empty" style="margin-top:12px">
+        Nenhuma peça selecionada.<br><br>
+        Clique numa peça na cena ou na lista acima para editar seus parâmetros.
+      </div>`;
+    renderTree();
+    return;
+  }
+  const def=DEFS[selected.defId];
+  const p=selected.params;
+  inspEl.innerHTML=`
+    <div class="cat-title" style="margin-bottom:10px">Cena</div>
+    <div class="tree" id="tree"></div>
+    <div class="divider"></div>
+    <div class="cat-title" style="margin-bottom:10px">${selected.name}</div>
+    ${def.params.map(pd=>`
+      <div class="field">
+        <label>${pd.l}<b>${(+p[pd.k]).toFixed(pd.step<1?2:0)}</b></label>
+        <input type="range" data-k="${pd.k}" min="${pd.min}" max="${pd.max}" step="${pd.step}" value="${p[pd.k]}">
+      </div>
+    `).join('')}
+    <div class="field">
+      <label>${EXTRA_COLOR_LABELS[selected.defId]?.color || 'Material'}</label>
+      <div class="swatches" data-ex="__main">
+        ${PALETTE.map(c=>`<div class="sw ${selected.color===c.c?'on':''}" data-c="${c.c}" title="${c.n}" style="background:#${c.c.toString(16).padStart(6,'0')}"></div>`).join('')}
+      </div>
+    </div>
+    ${EXTRA_COLOR_KEYS.filter(k=>selected.extra[k]!==undefined).map(k=>`
+    <div class="field">
+      <label>${EXTRA_COLOR_LABELS._names[k]}</label>
+      <div class="swatches" data-ex="${k}">
+        ${PALETTE.map(c=>`<div class="sw ${selected.extra[k]===c.c?'on':''}" data-c="${c.c}" title="${c.n}" style="background:#${c.c.toString(16).padStart(6,'0')}"></div>`).join('')}
+      </div>
+    </div>`).join('')}
+    <div class="divider"></div>
+    <div class="field">
+      <label>Posição<b>${fmtV(selected.group.position)}</b></label>
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn btn-ghost" id="btnGround">Ao chão</button>
+      <button class="btn btn-ghost" id="btnDup">Duplicar</button>
+    </div>
+    <button class="btn btn-danger" id="btnDel">Apagar peça</button>
+  `;
+  renderTree();
+
+  inspEl.querySelectorAll('input[type=range]').forEach(r=>{
+    r.oninput=()=>{
+      selected.params[r.dataset.k]=parseFloat(r.value);
+      rebuild(selected);
+      const lab=r.previousElementSibling.querySelector('b');
+      const step=parseFloat(r.step);
+      lab.textContent=parseFloat(r.value).toFixed(step<1?2:0);
+    };
+  });
+  inspEl.querySelectorAll('.swatches').forEach(box=>{
+    const key=box.dataset.ex;
+    box.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{
+      const c=parseInt(s.dataset.c);
+      if(key==='__main') selected.color=c; else selected.extra[key]=c;
+      rebuild(selected); renderInspector();
+    });
+  });
+  inspEl.querySelector('#btnDel').onclick=()=>removeEntry(selected);
+  inspEl.querySelector('#btnGround').onclick=()=>{
+    /* procura terrenos na cena (exceto a própria peça) */
+    const terrains=objects
+      .filter(o=>o.defId==='terrain' && o!==selected)
+      .map(o=>o.group);
+
+    const box=new THREE.Box3().setFromObject(selected.group);
+    const c=box.getCenter(new THREE.Vector3());
+
+    if(terrains.length){
+      /* raycast de cima para baixo no ponto central da peça */
+      const rc=new THREE.Raycaster(
+        new THREE.Vector3(c.x, 500, c.z),
+        new THREE.Vector3(0,-1,0)
+      );
+      const hits=rc.intersectObjects(terrains, true);
+      if(hits.length){
+        const surfaceY=hits[0].point.y;
+        selected.group.position.y += surfaceY - box.min.y;
+        renderInspector();
+        return;
+      }
+    }
+    /* sem terreno sob a peça: alinha no plano Y=0 */
+    selected.group.position.y -= box.min.y;
+    renderInspector();
+  };
+  inspEl.querySelector('#btnDup').onclick=()=>{
+    const src=selected;
+    counter[src.defId]=(counter[src.defId]||0)+1;
+    const e={
+      defId:src.defId, label:src.label,
+      params:Object.assign({},src.params),
+      color:src.color, extra:Object.assign({},src.extra),
+      group:null, id:crypto.randomUUID(),
+      name:`${DEFS[src.defId].label}_${String(counter[src.defId]).padStart(2,'0')}`
+    };
+    rebuild(e);
+    e.group.position.copy(src.group.position).add(new THREE.Vector3(2.5,0,0));
+    e.group.rotation.copy(src.group.rotation);
+    e.group.scale.copy(src.group.scale);
+    objects.push(e); select(e); refreshUI();
+  };
+}
+
+function fmtV(v){ return `${v.x.toFixed(1)}, ${v.y.toFixed(1)}, ${v.z.toFixed(1)}`; }
+
+function renderTree(){
+  const t=inspEl.querySelector('#tree'); if(!t) return;
+  if(!objects.length){ t.innerHTML=`<div style="font-size:11.5px;color:var(--stone);padding:4px 2px">— vazia —</div>`; return; }
+  t.innerHTML=objects.map(o=>`
+    <div class="node ${o===selected?'on':''}" data-id="${o.id}">
+      <div class="dot" style="background:#${o.color.toString(16).padStart(6,'0')}"></div>
+      <div class="nm">${o.name}</div>
+      <div class="x" data-del="${o.id}">✕</div>
+    </div>`).join('');
+  t.querySelectorAll('.node').forEach(n=>{
+    n.onclick=e=>{
+      if(e.target.dataset.del){ removeEntry(objects.find(o=>o.id===e.target.dataset.del)); return; }
+      select(objects.find(o=>o.id===n.dataset.id));
+    };
+  });
+}
+
+function refreshUI(){
+  document.getElementById('count').textContent=`${objects.length} peça${objects.length===1?'':'s'}`;
+  document.getElementById('empty').style.display=objects.length?'none':'flex';
+  renderInspector();
+}
+
+/* ============ EXPORTAÇÃO ============ */
+function download(blob, name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+}
+
+document.getElementById('btnGlb').onclick=()=>{
+  if(!objects.length){ alert('Adicione ao menos uma peça antes de exportar.'); return; }
+  const g=gizmo.enabled; gizmo.detach();
+  new GLTFExporter().parse(world, r=>{
+    download(new Blob([r],{type:'model/gltf-binary'}), 'cenario.glb');
+    if(selected) gizmo.attach(selected.group);
+  }, e=>{ console.error(e); alert('Falha ao exportar.'); }, {binary:true});
+};
+
+document.getElementById('btnObj').onclick=()=>{
+  if(!objects.length){ alert('Adicione ao menos uma peça antes de exportar.'); return; }
+  gizmo.detach();
+  const txt=new OBJExporter().parse(world);
+  download(new Blob([txt],{type:'text/plain'}), 'cenario.obj');
+  if(selected) gizmo.attach(selected.group);
+};
+
+/* ============ LOOP ============ */
+function resize(){
+  const w=vp.clientWidth, h=vp.clientHeight;
+  renderer.setSize(w,h,false);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(vp);
+resize();
+
+(function loop(){
+  requestAnimationFrame(loop);
+  orbit.update();
+  renderer.render(scene,camera);
+})();
+
+/* ============ TELA INICIAL / TEMA ============ */
+const startEl=document.getElementById('start');
+const temaLabel=document.getElementById('temaLabel');
+const TEMA_NOMES={castelo:'Castelo', fazenda:'Fazenda'};
+
+function setTema(t){
+  temaAtivo=t;
+  temaLabel.textContent=TEMA_NOMES[t];
+  renderCatalog();
+  startEl.classList.add('hide');
+  resize();
+}
+
+startEl.querySelectorAll('.card').forEach(c=>{
+  c.onclick=()=>setTema(c.dataset.tema);
+});
+
+/* trocar de cenário: reabre a tela sem apagar a cena */
+document.getElementById('btnTrocar').onclick=()=>{
+  startEl.classList.remove('hide');
+};
+
+/* Esc fecha a tela se já houver um tema escolhido */
+window.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && !startEl.classList.contains('hide')) setTema(temaAtivo);
+});
+
+renderCatalog();
+refreshUI();
+</script>
